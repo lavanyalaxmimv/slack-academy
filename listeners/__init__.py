@@ -1,4 +1,4 @@
-from . import actions, commands, discount, functions, home, orderflow, shortcuts,accounts
+from . import actions, commands, discount, functions, home, orderflow, orderstatus, shortcuts,accounts
 
 
 def register_listeners(app):
@@ -10,3 +10,4 @@ def register_listeners(app):
     orderflow.register(app)
     functions.register(app)
     accounts.register(app)
+    orderstatus.register(app)
