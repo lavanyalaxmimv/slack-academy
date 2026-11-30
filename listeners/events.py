@@ -1,8 +1,48 @@
 
-def handle_app_mention(event, say, logger):
-    user = event.get("user", "there")
-    logger.info("App mention received")
-    say(f"Hey <@{user}>! Academy Bot is online. How can I help?")
+def handle_app_mention(event, say, client, logger):
+    message = event.get("text", "").lower()
+
+    # Normal greeting when the bot is mentioned
+    if "summar" not in message:
+        user = event.get("user", "there")
+        say(f"Hey <@{user}>! Academy Bot is online. How can I help?")
+        return
+
+    # Summarisation must be requested inside a thread
+    thread_ts = event.get("thread_ts")
+
+    if not thread_ts:
+        say(
+            text="Please mention me inside a conversation thread "
+                 "with 'summarize this thread'.",
+            thread_ts=event["ts"],
+        )
+        return
+
+    try:
+        result = client.conversations_replies(
+            channel=event["channel"],
+            ts=thread_ts,
+            limit=100,
+        )
+
+        messages = result.get("messages", [])
+
+        logger.info("Retrieved %s thread messages", len(messages))
+
+        say(
+            text=f"I retrieved {len(messages)} messages. "
+                 "Thread summarisation is being prepared!",
+            thread_ts=thread_ts,
+        )
+
+    except Exception:
+        logger.exception("Failed to retrieve thread messages")
+        say(
+            text="Sorry, I couldn't retrieve this thread. "
+                 "Please check my channel permissions.",
+            thread_ts=thread_ts,
+        )
 
 
 def handle_message(event, say, logger):
@@ -14,16 +54,45 @@ def handle_message(event, say, logger):
     if event.get("subtype") or event.get("bot_id"):
         return
 
+    message = event.get("text", "").lower()
+
+    if "order" in message:
+        response = (
+            "📦 **Order Management**\n"
+            "You can create a new order using `/new-order-lm` "
+            "and check its status using `/order-status-lm`."
+        )
+
+    elif "leave" in message:
+        response = (
+            "📅 **Leave Management**\n"
+            "Submit a leave request using `/leave-request-lm`. "
+            "Your manager can approve or reject the request."
+        )
+
+    elif "discount" in message:
+        response = (
+            "💰 **Discount Management**\n"
+            "Use `/discount-lm` to submit a discount request. "
+            "Managers can review and approve or reject it."
+        )
+
+    else:
+        response = (
+            "Hey! I'm MakeSense Academy Assistant. 👋\n"
+            "I can help with:\n"
+            "• Order management\n"
+            "• Leave management\n"
+            "• Discount approvals\n\n"
+            "Try asking me about one of these topics!"
+        )
+
     logger.info("Agent DM received")
 
     say(
-        text=(
-            "I'm Academy Bot, running in Lab 8.1 demonstration mode. "
-            "AI integration will be added in Lab 8.2."
-        ),
+        text=response,
         thread_ts=event.get("thread_ts") or event["ts"],
     )
-
 def handle_app_home_opened(event, client, logger):
     if event.get("tab") != "messages":
         return
