@@ -28,8 +28,8 @@ def list_section(title: str, items: list[dict], empty_text: str) -> list[dict]:
     ]
 
 
-def build_home(user_id: str) -> dict:
-    requests = all_requests()
+def build_home(user_id: str, team_id: str) -> dict:
+    requests = all_requests(team_id)
     total = len(requests)
     pending = sum(1 for r in requests if r["status"] == "pending")
     approved = sum(1 for r in requests if r["status"] == "approved")
@@ -37,7 +37,7 @@ def build_home(user_id: str) -> dict:
     average = sum(r["discount"] for r in requests) / total if total else 0.0
 
     mine_pending = [r for r in requests if r["requester"] == user_id and r["status"] == "pending"]
-    manager = is_manager(user_id)
+    manager = is_manager(team_id, user_id)
     waiting = [r for r in requests if r["status"] == "pending"] if manager else []
     refreshed = datetime.now(IST).strftime("%H:%M:%S IST")
 
@@ -72,21 +72,40 @@ def build_home(user_id: str) -> dict:
     return {"type": "home", "blocks": blocks}
 
 
-def publish_home(client, user_id: str) -> None:
-    client.views_publish(user_id=user_id, view=build_home(user_id))
+def publish_home(client, user_id: str, team_id: str) -> None:
+    client.views_publish(user_id=user_id, view=build_home(user_id, team_id))
 
 
-def app_home_opened(event, client):
+def app_home_opened(event, body, client):
     if event.get("tab") != "home":
         return
-    publish_home(client, event["user"])
+
+    team_id = body["team_id"]
+    publish_home(client, event["user"], team_id)
 
 
 def refresh(ack, body, client):
     ack()
-    publish_home(client, body["user"]["id"])
+    print("[HOME DEBUG] Refresh action received")
+    print("[HOME DEBUG] Payload keys:", list(body.keys()))
 
+    try:
+        user_id = body["user"]["id"]
+        team_id = body["team"]["id"]
 
+        print("[HOME DEBUG] User:", user_id)
+        print("[HOME DEBUG] Workspace:", team_id)
+
+        result = client.views_publish(
+            user_id=user_id,
+            view=build_home(user_id, team_id)
+        )
+
+        print("[HOME DEBUG] Publish result:", result.get("ok"))
+
+    except Exception as e:
+        print("[HOME DEBUG] Refresh failed:", repr(e))
+        raise
 def register(app):
     app.event("app_home_opened")(app_home_opened)
     app.action("home_refresh")(refresh)

@@ -6,7 +6,7 @@ def decide(ack, body, client, respond, action, approved):
     manager = body["user"]["id"]
     requester = action["value"]
 
-    if not is_manager(manager):
+    if not is_manager(body["team"]["id"], manager):
         respond(
             text="Sorry, only listed managers can approve or reject leave requests.",
             replace_original=False,

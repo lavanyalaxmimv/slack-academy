@@ -1,8 +1,9 @@
 from services import config
 
 
-def is_manager(user_id: str) -> bool:
-    return user_id in config.MANAGER_IDS
+def is_manager(team_id: str, user_id: str) -> bool:
+    managers = config.MANAGER_IDS_BY_TEAM.get(team_id, set())
+    return user_id in managers
 
 
 def request_blocks(requester: str, details: str) -> list[dict]:

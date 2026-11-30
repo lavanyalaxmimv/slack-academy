@@ -22,19 +22,24 @@ features:
       description: Look up an order
       should_escape: false
       usage_hint: <order id>
+      url: https://undying-conductor-champion.ngrok-free.dev/slack/events
     - command: /leave-request-lm
       description: Request leave
       should_escape: false
+      url: https://undying-conductor-champion.ngrok-free.dev/slack/events
     - command: /discount-lm
       description: Request a discount approval
       should_escape: false
+      url: https://undying-conductor-champion.ngrok-free.dev/slack/events
     - command: /new-order-lm
       description: Start a multi-step order
       should_escape: false
+      url: https://undying-conductor-champion.ngrok-free.dev/slack/events
     - command: /account-lm
       description: Look up a Salesforce account
       should_escape: false
       usage_hint: <account name>
+      url: https://undying-conductor-champion.ngrok-free.dev/slack/events
 oauth_config:
   scopes:
     bot:
@@ -50,19 +55,26 @@ oauth_config:
       - groups:history
       - groups:read
       - users:read
+      - assistant:write
+      - im:history
   pkce_enabled: false
 settings:
   event_subscriptions:
+    request_url: https://undying-conductor-champion.ngrok-free.dev/slack/events
     bot_events:
       - app_mention
       - member_joined_channel
       - message.channels
       - reaction_added
       - app_home_opened
+      - assistant_thread_started
+      - assistant_thread_context_changed
+      - message.im
   interactivity:
     is_enabled: true
+    request_url: https://undying-conductor-champion.ngrok-free.dev/slack/events
   org_deploy_enabled: false
-  socket_mode_enabled: true
+  socket_mode_enabled: false
   is_mcp_enabled: false
   token_rotation_enabled: false
   app_level_token_rotation_enabled: false
