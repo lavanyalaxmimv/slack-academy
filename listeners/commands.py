@@ -36,5 +36,5 @@ def leave_request(ack, command, client, respond):
 
 
 def register(app):
-    app.command("/order-status-lm")(order_status)
+    # app.command("/order-status-lm")(order_status)
     app.command("/leave-request-lm")(leave_request)

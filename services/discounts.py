@@ -1,3 +1,4 @@
+
 import json
 import os
 from datetime import datetime, timezone
@@ -19,16 +20,25 @@ def _save(items: list[dict]) -> None:
         json.dump(items, f, indent=2, ensure_ascii=False)
 
 
-def all_requests() -> list[dict]:
-    return _load()
+def all_requests(team_id: str) -> list[dict]:
+    return [r for r in _load() if r.get("team_id") == team_id]
 
 
 def add_request(
-    requester: str, account: str, value: float, discount: float, reason: str, status: str
+    team_id: str,
+    requester: str,
+    account: str,
+    value: float,
+    discount: float,
+    reason: str,
+    status: str,
 ) -> dict:
     items = _load()
+    workspace_items = [r for r in items if r.get("team_id") == team_id]
+
     record = {
-        "id": len(items) + 1,
+        "id": max((r["id"] for r in workspace_items), default=0) + 1,
+        "team_id": team_id,
         "requester": requester,
         "account": account,
         "value": value,
@@ -38,21 +48,35 @@ def add_request(
         "decided_by": None,
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
+
     items.append(record)
     _save(items)
     return record
 
 
-def get_request(request_id: int) -> dict | None:
-    return next((r for r in _load() if r["id"] == request_id), None)
+def get_request(team_id: str, request_id: int) -> dict | None:
+    return next(
+        (
+            r for r in _load()
+            if r.get("team_id") == team_id and r["id"] == request_id
+        ),
+        None,
+    )
 
 
-def set_status(request_id: int, status: str, decided_by: str) -> dict | None:
+def set_status(
+    team_id: str,
+    request_id: int,
+    status: str,
+    decided_by: str,
+) -> dict | None:
     items = _load()
+
     for record in items:
-        if record["id"] == request_id:
+        if record.get("team_id") == team_id and record["id"] == request_id:
             record["status"] = status
             record["decided_by"] = decided_by
             _save(items)
             return record
+
     return None
