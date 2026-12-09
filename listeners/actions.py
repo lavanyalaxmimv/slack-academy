@@ -28,7 +28,9 @@ def decide(ack, body, client, respond, action, approved):
             blocks[0],
             {
                 "type": "context",
-                "elements": [{"type": "mrkdwn", "text": f"{emoji} *{verdict}* by <@{manager}>"}],
+                "elements": [
+                    {"type": "mrkdwn", "text": f"{emoji} *{verdict}* by <@{manager}>"}
+                ],
             },
         ],
     )

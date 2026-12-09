@@ -1,4 +1,3 @@
-
 from services import config
 from services.discounts import add_request, get_request, set_status
 from services.leave import is_manager
@@ -69,7 +68,10 @@ def approval_blocks(record: dict) -> list[dict]:
             "fields": [
                 {"type": "mrkdwn", "text": f"*Account*\n{record['account']}"},
                 {"type": "mrkdwn", "text": f"*Requested by*\n<@{record['requester']}>"},
-                {"type": "mrkdwn", "text": f"*Opportunity value*\n₹{record['value']:,.0f}"},
+                {
+                    "type": "mrkdwn",
+                    "text": f"*Opportunity value*\n₹{record['value']:,.0f}",
+                },
                 {"type": "mrkdwn", "text": f"*Discount*\n{record['discount']:g}%"},
             ],
         },
@@ -129,9 +131,7 @@ def handle_submission(ack, body, view, client):
     if discount is None or discount < 0:
         errors["discount_block"] = "Enter a number, for example 12.5."
     elif discount > MAX_DISCOUNT:
-        errors["discount_block"] = (
-            f"Discount cannot be more than {MAX_DISCOUNT:.0f}%."
-        )
+        errors["discount_block"] = f"Discount cannot be more than {MAX_DISCOUNT:.0f}%."
 
     if len(reason) < 10:
         errors["reason_block"] = "Please give a reason (at least 10 characters)."
@@ -160,8 +160,7 @@ def handle_submission(ack, body, view, client):
         client.chat_postMessage(
             channel=f"#{config.APPROVALS_CHANNEL_NAME}",
             text=(
-                f"Discount request #{record['id']} "
-                f"from <@{requester}> needs approval"
+                f"Discount request #{record['id']} from <@{requester}> needs approval"
             ),
             blocks=approval_blocks(record),
         )
@@ -212,9 +211,7 @@ def decide(ack, body, client, respond, action, approved):
     emoji = ":white_check_mark:" if approved else ":x:"
 
     blocks = [
-        block
-        for block in body["message"]["blocks"]
-        if block["type"] != "actions"
+        block for block in body["message"]["blocks"] if block["type"] != "actions"
     ]
 
     blocks.append(

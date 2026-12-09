@@ -1,6 +1,4 @@
-
 from slack_bolt import Assistant
-
 
 assistant = Assistant()
 
@@ -33,8 +31,6 @@ def start_assistant_thread(say, set_suggested_prompts, logger):
 
 
 @assistant.user_message
-
-
 def respond_to_user(client, context, payload, say, set_status, logger):
     message = payload.get("text", "").lower()
 
@@ -69,9 +65,7 @@ def respond_to_user(client, context, payload, say, set_status, logger):
                 say("There isn't enough conversation to summarise yet.")
                 return
 
-            summary = "\n".join(
-                f"• {item}" for item in discussion[:5]
-            )
+            summary = "\n".join(f"• {item}" for item in discussion[:5])
 
             if len(discussion) > 5:
                 summary += f"\n• And {len(discussion) - 5} more messages."
@@ -134,4 +128,3 @@ def respond_to_user(client, context, payload, say, set_status, logger):
 
     logger.info("Knowledge Agent responded")
     say(response)
-

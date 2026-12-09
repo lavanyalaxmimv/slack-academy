@@ -9,7 +9,6 @@ from slack_sdk.oauth.state_store import FileOAuthStateStore
 from listeners import register_listeners
 from services import config
 
-
 # Store each workspace installation separately
 installation_store = FileInstallationStore(
     base_dir="data/installations",
@@ -30,22 +29,13 @@ oauth_settings = OAuthSettings(
     
     scopes=[
         "commands",
-        "reactions:read",
         "app_mentions:read",
-        "channels:history",
-        "channels:join",
-        "channels:read",
-        "channels:manage",
-        "chat:write",
-        "chat:write.public",
-        "files:write",
-        "groups:history",
-        "groups:read",
-        "users:read",
-        "im:history",
-        "incoming-webhook",
         "assistant:write",
-        "mpim:read",
+        "chat:write",
+        "channels:history",
+        "groups:history",
+        "im:history",
+        "mpim:history",
     ],
 
     installation_store=installation_store,

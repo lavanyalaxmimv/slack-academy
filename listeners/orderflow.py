@@ -39,7 +39,10 @@ def step2_view(customer: str) -> dict:
         "submit": {"type": "plain_text", "text": "Place order"},
         "close": {"type": "plain_text", "text": "Back"},
         "blocks": [
-            {"type": "section", "text": {"type": "mrkdwn", "text": f"Customer: *{customer}*"}},
+            {
+                "type": "section",
+                "text": {"type": "mrkdwn", "text": f"Customer: *{customer}*"},
+            },
             {
                 "type": "input",
                 "block_id": "products_block",
@@ -72,7 +75,10 @@ def handle_step2(ack, view, body, client):
     products = [o["value"] for o in chosen]
 
     if not products:
-        ack(response_action="errors", errors={"products_block": "Pick at least one product line."})
+        ack(
+            response_action="errors",
+            errors={"products_block": "Pick at least one product line."},
+        )
         return
 
     ack(response_action="clear")

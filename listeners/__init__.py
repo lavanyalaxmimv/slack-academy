@@ -1,7 +1,16 @@
+from listeners import assistant
 
-from listeners import assistant, events
-
-from . import actions, commands, discount, home, orderflow, orderstatus, shortcuts, accounts,events
+from . import (
+    accounts,
+    actions,
+    commands,
+    discount,
+    events,
+    home,
+    orderflow,
+    orderstatus,
+    shortcuts,
+)
 
 
 def register_listeners(app):

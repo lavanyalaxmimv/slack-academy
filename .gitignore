@@ -245,3 +245,9 @@ logs.txt
 tasks.json
 
 data/
+.coverage
+htmlcov/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.venv/

@@ -1,7 +1,7 @@
 
 import json
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 STORE_FILE = os.path.join("data", "discounts.json")
 
@@ -46,7 +46,7 @@ def add_request(
         "reason": reason,
         "status": status,
         "decided_by": None,
-        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
 
     items.append(record)

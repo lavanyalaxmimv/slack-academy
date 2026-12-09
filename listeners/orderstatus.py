@@ -17,9 +17,7 @@ def order_status_command(ack, command, respond):
     try:
         order = get_order(order_id)
 
-        credit_status = (
-            "Approved" if order["credit_ok"] else "On credit hold"
-        )
+        credit_status = "Approved" if order["credit_ok"] else "On credit hold"
 
         respond(
             blocks=[
@@ -52,7 +50,9 @@ def order_status_command(ack, command, respond):
 
     except ErpError as e:
         log.error("order_lookup_failed order_id=%s error=%s", order_id, e)
-        respond("Unable to retrieve the order status right now. Please try again later.")
+        respond(
+            "Unable to retrieve the order status right now. Please try again later."
+        )
 
 
 def register(app):
