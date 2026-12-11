@@ -2,7 +2,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from listeners import actions, commands, discount
+from listeners import actions, commands, discount, orderstatus
 
 
 @pytest.fixture
@@ -19,34 +19,57 @@ def slack_mocks():
 # -------------------------
 
 
-def test_order_status_valid_id(slack_mocks):
+def test_order_status_valid_id(slack_mocks, monkeypatch):
     command = {"text": "1001"}
 
-    commands.order_status(
+    monkeypatch.setattr(
+        orderstatus,
+        "get_order",
+        lambda order_id: {
+            "order_id": "1001",
+            "status": "Packed, dispatching today",
+            "credit_ok": True,
+        },
+    )
+
+    orderstatus.order_status_command(
         slack_mocks["ack"],
         command,
         slack_mocks["respond"],
     )
 
     slack_mocks["ack"].assert_called_once()
-    slack_mocks["respond"].assert_called_once()
+    assert slack_mocks["respond"].call_count == 2
 
-    response = slack_mocks["respond"].call_args.kwargs
-    assert "Order #1001" in response["text"]
-    assert "blocks" in response
+    first_response = slack_mocks["respond"].call_args_list[0].kwargs
+    assert first_response["text"] == "Checking order status..."
+    assert first_response["response_type"] == "ephemeral"
+
+    final_response = slack_mocks["respond"].call_args_list[1].kwargs
+    assert "Order #1001" in final_response["text"]
+    assert "blocks" in final_response
 
 
-def test_order_status_invalid_id(slack_mocks):
+def test_order_status_invalid_id(slack_mocks, monkeypatch):
     command = {"text": "9999"}
 
-    commands.order_status(
+    def missing_order(order_id):
+        raise orderstatus.OrderNotFound(order_id)
+
+    monkeypatch.setattr(orderstatus, "get_order", missing_order)
+
+    orderstatus.order_status_command(
         slack_mocks["ack"],
         command,
         slack_mocks["respond"],
     )
 
     slack_mocks["ack"].assert_called_once()
-    assert "couldn't find order #9999" in (slack_mocks["respond"].call_args.args[0])
+    assert slack_mocks["respond"].call_count == 2
+
+    final_response = slack_mocks["respond"].call_args_list[1].args[0]
+    assert "9999" in final_response
+    assert "not found" in final_response.lower()
 
 
 # -------------------------
