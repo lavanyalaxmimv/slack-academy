@@ -23,16 +23,16 @@ class OrderNotFound(ErpError):
 
 def get_order(
     order_id: str,
-    max_attempts: int = 4,
-    timeout: float = 3.0,
+    max_attempts: int = 3,
+    timeout: float = 2.0,
 ) -> dict:
-    delay = 0.5
+    delay = 0.25
 
     for attempt in range(1, max_attempts + 1):
         try:
             response = requests.get(
                 f"{BASE_URL}/orders/{order_id}",
-                headers={"client_id": CLIENT_ID},
+                headers={"X-ERP-Client-ID": CLIENT_ID},
                 timeout=timeout,
             )
 
@@ -45,6 +45,11 @@ def get_order(
                 )
 
             if response.status_code >= 500:
+                log.error(
+                    "ERP_SERVER_ERROR status=%s response=%s",
+                    response.status_code,
+                    response.text[:300],
+                )
                 raise requests.HTTPError(
                     f"status {response.status_code}"
                 )

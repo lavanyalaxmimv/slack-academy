@@ -1,7 +1,7 @@
 import json
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 MOCK_FILE = os.path.join("data", "mock_leads.json")
 
@@ -34,7 +34,7 @@ def _create_mock(fields: dict) -> str:
         {
             "Id": lead_id,
             **fields,
-            "CreatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "CreatedAt": datetime.now(UTC).isoformat(timespec="seconds"),
         }
     )
     os.makedirs("data", exist_ok=True)

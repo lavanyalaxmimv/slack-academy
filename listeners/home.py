@@ -23,7 +23,10 @@ def list_section(title: str, items: list[dict], empty_text: str) -> list[dict]:
     return [
         {
             "type": "section",
-            "text": {"type": "mrkdwn", "text": f"*{title}* ({len(items)})\n{request_lines(items)}"},
+            "text": {
+                "type": "mrkdwn",
+                "text": f"*{title}* ({len(items)})\n{request_lines(items)}",
+            },
         }
     ]
 
@@ -36,13 +39,18 @@ def build_home(user_id: str, team_id: str) -> dict:
     rejected = sum(1 for r in requests if r["status"] == "rejected")
     average = sum(r["discount"] for r in requests) / total if total else 0.0
 
-    mine_pending = [r for r in requests if r["requester"] == user_id and r["status"] == "pending"]
+    mine_pending = [
+        r for r in requests if r["requester"] == user_id and r["status"] == "pending"
+    ]
     manager = is_manager(team_id, user_id)
     waiting = [r for r in requests if r["status"] == "pending"] if manager else []
     refreshed = datetime.now(IST).strftime("%H:%M:%S IST")
 
     blocks = [
-        {"type": "header", "text": {"type": "plain_text", "text": "Discount approvals"}},
+        {
+            "type": "header",
+            "text": {"type": "plain_text", "text": "Discount approvals"},
+        },
         {
             "type": "section",
             "fields": [
@@ -63,12 +71,19 @@ def build_home(user_id: str, team_id: str) -> dict:
                 }
             ],
         },
-        {"type": "context", "elements": [{"type": "mrkdwn", "text": f"Last refreshed {refreshed}"}]},
+        {
+            "type": "context",
+            "elements": [{"type": "mrkdwn", "text": f"Last refreshed {refreshed}"}],
+        },
         {"type": "divider"},
     ]
-    blocks += list_section("Your pending requests", mine_pending, "You have no pending requests.")
+    blocks += list_section(
+        "Your pending requests", mine_pending, "You have no pending requests."
+    )
     if manager:
-        blocks += list_section("Awaiting your approval", waiting, "Nothing is waiting for your approval.")
+        blocks += list_section(
+            "Awaiting your approval", waiting, "Nothing is waiting for your approval."
+        )
     return {"type": "home", "blocks": blocks}
 
 
@@ -86,26 +101,13 @@ def app_home_opened(event, body, client):
 
 def refresh(ack, body, client):
     ack()
-    print("[HOME DEBUG] Refresh action received")
-    print("[HOME DEBUG] Payload keys:", list(body.keys()))
 
-    try:
-        user_id = body["user"]["id"]
-        team_id = body["team"]["id"]
+    user_id = body["user"]["id"]
+    team_id = body["team"]["id"]
 
-        print("[HOME DEBUG] User:", user_id)
-        print("[HOME DEBUG] Workspace:", team_id)
+    publish_home(client, user_id, team_id)
 
-        result = client.views_publish(
-            user_id=user_id,
-            view=build_home(user_id, team_id)
-        )
 
-        print("[HOME DEBUG] Publish result:", result.get("ok"))
-
-    except Exception as e:
-        print("[HOME DEBUG] Refresh failed:", repr(e))
-        raise
 def register(app):
     app.event("app_home_opened")(app_home_opened)
     app.action("home_refresh")(refresh)

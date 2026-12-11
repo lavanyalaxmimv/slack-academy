@@ -1,58 +1,54 @@
 
 def handle_app_mention(event, say, logger):
+    message = event.get("text", "").lower()
     user = event.get("user", "there")
-    logger.info("App mention received")
-    say(f"Hey <@{user}>! Academy Bot is online. How can I help?")
 
+    logger.info("App mention received from %s", user)
 
-def handle_message(event, say, logger):
-    # Handle direct messages only
-    if event.get("channel_type") != "im":
-        return
-
-    # Ignore bot messages and message edits
-    if event.get("subtype") or event.get("bot_id"):
-        return
-
-    logger.info("Agent DM received")
+    if "summar" in message:
+        response = (
+            "Thread summarisation is available in the "
+            "MakeSense Academy Assistant. Open the Assistant "
+            "and ask it to summarise your conversation."
+        )
+    else:
+        response = (
+            f"Hey <@{user}>! Academy Bot is online. "
+            "Open the MakeSense Academy Assistant for help "
+            "with orders, leave requests and discount approvals."
+        )
 
     say(
-        text=(
-            "I'm Academy Bot, running in Lab 8.1 demonstration mode. "
-            "AI integration will be added in Lab 8.2."
-        ),
+        text=response,
         thread_ts=event.get("thread_ts") or event["ts"],
     )
 
-def handle_app_home_opened(event, client, logger):
-    if event.get("tab") != "messages":
+
+def handle_direct_message(event, say, logger):
+    # Ignore bot messages and message subtypes
+    if event.get("subtype") or event.get("bot_id"):
         return
 
-    try:
-        client.assistant_threads_setSuggestedPrompts(
-            channel_id=event["channel"],
-            title="How can I help you today?",
-            prompts=[
-                {
-                    "title": "Order management",
-                    "message": "How does our order management workflow work?",
-                },
-                {
-                    "title": "Leave management",
-                    "message": "Explain our leave request and approval workflow.",
-                },
-                {
-                    "title": "Discount approvals",
-                    "message": "Explain our discount approval process.",
-                },
-            ],
-        )
-        logger.info("Suggested prompts published")
+    user = event.get("user", "there")
+    message = event.get("text", "").lower()
 
-    except Exception:
-        logger.exception("Failed to publish suggested prompts")
+    logger.info("Direct message received from %s", user)
+
+    if "order" in message:
+        response = "For order management, use `/new-order-lm` or `/order-status-lm`."
+    elif "leave" in message:
+        response = "For leave requests, use `/leave-request-lm`."
+    elif "discount" in message:
+        response = "For discount requests, use `/discount-lm`."
+    else:
+        response = (
+            f"Hey <@{user}>! Academy Bot is online. "
+            "Ask me about orders, leave requests or discount approvals."
+        )
+
+    say(response)
+
 
 def register(app):
     app.event("app_mention")(handle_app_mention)
-    app.event("message")(handle_message)
-    app.event("app_home_opened")(handle_app_home_opened)
+    app.event("message")(handle_direct_message)

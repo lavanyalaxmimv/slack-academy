@@ -21,12 +21,18 @@ def account_blocks(a: dict) -> list[dict]:
             "type": "section",
             "fields": [
                 {"type": "mrkdwn", "text": f"*Owner*\n{a['owner']}"},
-                {"type": "mrkdwn", "text": f"*Last activity*\n{a['last_activity'] or 'None recorded'}"},
+                {
+                    "type": "mrkdwn",
+                    "text": f"*Last activity*\n{a['last_activity'] or 'None recorded'}",
+                },
             ],
         },
         {
             "type": "section",
-            "text": {"type": "mrkdwn", "text": f"*Open opportunities ({len(a['opps'])})*\n{lines}"},
+            "text": {
+                "type": "mrkdwn",
+                "text": f"*Open opportunities ({len(a['opps'])})*\n{lines}",
+            },
         },
         {
             "type": "actions",
@@ -45,7 +51,9 @@ def account_command(ack, command, respond):
     ack()
     name = command["text"].strip()
     if len(name) < 2:
-        respond("Please type at least two letters of the account name, for example: /account-lm Sharma")
+        respond(
+            "Please type at least two letters of the account name, for example: /account-lm Sharma"
+        )
         return
     try:
         matches = search_accounts(name)
@@ -55,12 +63,14 @@ def account_command(ack, command, respond):
         return
 
     if not matches:
-        respond(f"No account found matching \"{name}\".")
+        respond(f'No account found matching "{name}".')
     elif len(matches) > 1:
         names = "\n".join(f"• {m['name']}" for m in matches)
         respond(f"Found {len(matches)} accounts. Please be more specific:\n{names}")
     else:
-        respond(blocks=account_blocks(matches[0]), text=f"Account: {matches[0]['name']}")
+        respond(
+            blocks=account_blocks(matches[0]), text=f"Account: {matches[0]['name']}"
+        )
 
 
 def register(app):
